@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OSINT Toolkit</title>
+<meta name="claude:search" content="A searchable directory of open-source intelligence tools covering flights, radio, images, websites, security and maps. Type a domain, IP address or image link and open it directly in supporting tools. Also known as an OSINT dashboard or launcher.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#14202e;--mute:#566578;--line:#c9d2dc;--acc:#1457c9;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a27;--card:#182537;--ink:#e7eef6;--mute:#9aacc1;--line:#31435b;--acc:#7db1ff;--on:#08111d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a27;--card:#182537;--ink:#e7eef6;--mute:#9aacc1;--line:#31435b;--acc:#7db1ff;--on:#08111d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:60rem;margin:auto;padding:1.5rem 1rem 3rem}
+h1,h2{font-family:"Barlow Condensed",sans-serif;margin:0}
+h1{font-size:2.6rem;line-height:1}
+h2{font-size:1.5rem;margin:2rem 0 .5rem;border-bottom:3px solid var(--ink)}
+input{width:100%;margin-top:1rem;padding:.9rem;font:inherit;font-size:1.1rem;background:var(--card);color:var(--ink);border:2px solid var(--acc);border-radius:4px}
+p{color:var(--mute);margin:.5rem 0 0}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));column-gap:1.5rem}
+li{display:flex;gap:.75rem;align-items:center;padding:.65rem 0;border-bottom:1px solid var(--line)}
+li div{flex:1;min-width:0}
+a{color:var(--ink);font-weight:500}
+small{display:block;color:var(--mute)}
+.go{background:var(--acc);color:var(--on);padding:.45rem .8rem;border-radius:4px;text-decoration:none;white-space:nowrap}
+a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#view{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#view[hidden]{display:none}
+#bar{display:flex;gap:.75rem;align-items:center;padding:.5rem;flex-wrap:wrap}
+#bar span{flex:1;color:var(--mute)}
+#bar button{font:inherit;padding:.4rem .8rem}
+iframe{flex:1;border:0;width:100%;background:#fff}
+h1{font-size:3rem}
+nav{display:flex;gap:.5rem;margin-top:1.25rem;border-bottom:1px solid var(--line)}
+nav button{font:600 1.15rem "Barlow Condensed",sans-serif;background:none;border:0;border-bottom:4px solid transparent;color:var(--mute);padding:.5rem .75rem;cursor:pointer}
+nav button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
+h2{border:0}
+ul{gap:.6rem}
+li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.8rem}
+li:hover{border-color:var(--acc)}
+#drop{display:block;margin-top:1rem;padding:2rem 1rem;text-align:center;border:2px dashed var(--acc);border-radius:10px;background:var(--card);cursor:pointer}
+#drop input{margin:1rem 0 0;font-size:1rem}
+#prev{max-width:100%;max-height:18rem;margin-top:1rem;border-radius:8px}
+dl{display:grid;grid-template-columns:minmax(7rem,35%) 1fr;margin:1rem 0;background:var(--card);border-radius:8px;padding:0 .8rem}
+dt,dd{margin:0;padding:.5rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+dt{color:var(--mute)}
+#map{height:18rem;border-radius:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>OSINT Toolkit</h1>
+<p>Type a domain, IP, file hash or image link. Matching tools get a Search button. You can also type a tool’s name to find it.</p>
+<nav><button id="t1" aria-pressed="true">Tools</button><button id="t2" aria-pressed="false">Photo inspector</button></nav>
+<section id="tools"><input id="q" aria-label="Target or tool name" placeholder="example.com, 8.8.8.8, https://site.com/photo.jpg" autocomplete="off">
+<p id="status" aria-live="polite"></p>
+<div id="list"></div></section>
+<section id="photo" hidden>
+<label id="drop">Choose or drop a photo. It stays on your device.<br><input id="file" type="file" accept="image/*"></label>
+<img id="prev" alt="Selected photo" hidden>
+<p id="msg" aria-live="polite"></p>
+<dl id="meta" hidden></dl>
+<div id="geo" hidden><iframe id="map" title="Photo location" style="width:100%"></iframe><p>The map loads from OpenStreetMap, which receives the area shown. <a id="maplink" target="_blank" rel="noopener noreferrer">Open larger map</a></p></div>
+</section>
+</main>
+<div id="view" hidden><div id="bar"><button id="back">Back to tools</button><span>Blank or error? This site blocks embedding.</span><a id="out" target="_blank" rel="noopener noreferrer">Open in new tab</a></div><iframe id="frame" title="Tool viewer" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe></div>
+<script>
+// [name, url, description, accepted types, search url]
+const D={
+"Aircraft, ships and satellites":[
+["ADSB.lol","https://adsb.lol","Live aircraft tracking"],
+["ADS-B Exchange","https://globe.adsbexchange.com","Unfiltered flight tracking"],
+["Flightradar24","https://www.flightradar24.com","Flights and history"],
+["MarineTraffic","https://www.marinetraffic.com","Live ship positions"],
+["N2YO","https://www.n2yo.com","Satellite tracking"]],
+"Radio and wireless":[
+["Broadcastify","https://www.broadcastify.com","Live scanner audio"],
+["LiveATC","https://www.liveatc.net","Air traffic control audio"],
+["WebSDR","http://websdr.org","Tune remote radio receivers"],
+["WiGLE","https://wigle.net","Wireless network maps"]],
+"Images":[
+["TinEye","https://tineye.com","Reverse image search","img","https://tineye.com/search?url="],
+["Google Lens","https://lens.google.com","Visual search","img","https://lens.google.com/uploadbyurl?url="],
+["Yandex Images","https://yandex.com/images","Reverse image search","img","https://yandex.com/images/search?rpt=imageview&url="]],
+"Websites and networks":[
+["urlscan.io","https://urlscan.io","See what a web page loads","domain ip","https://urlscan.io/search/#"],
+["VirusTotal","https://www.virustotal.com","Scan links, files and hashes","domain ip hash","https://www.virustotal.com/gui/search/"],
+["Shodan","https://www.shodan.io","Internet-connected devices","domain ip","https://www.shodan.io/search?query="],
+["crt.sh","https://crt.sh","Certificates and subdomains","domain","https://crt.sh/?q="],
+["who.is","https://who.is","Domain registration records","domain","https://who.is/whois/"],
+["Wayback Machine","https://web.archive.org","Old versions of pages","domain img","https://web.archive.org/web/*/"],
+["DNSDumpster","https://dnsdumpster.com","DNS mapping"]],
+"Security":[
+["Canarytokens","https://canarytokens.org","Tripwires that alert you to intruders"],
+["AbuseIPDB","https://www.abuseipdb.com","Reports of abusive IPs","ip","https://www.abuseipdb.com/check/"],
+["Have I Been Pwned","https://haveibeenpwned.com","Check your email for breaches"],
+["CyberChef","https://gchq.github.io/CyberChef/","Decode and convert data"]],
+"Maps and places":[
+["OpenStreetMap","https://www.openstreetmap.org","Open world map"],
+["Overpass Turbo","https://overpass-turbo.eu","Query map features"],
+["SunCalc","https://www.suncalc.org","Sun position and shadows"],
+["Copernicus Browser","https://browser.dataspace.copernicus.eu","Satellite imagery"]]
+};
+const q=document.getElementById('q'),list=document.getElementById('list'),status=document.getElementById('status');
+function kind(v){
+  if(/^https?:\/\/\S+\.(jpe?g|png|gif|webp|bmp)(\?\S*)?$/i.test(v))return'img';
+  if(/^(\d{1,3}\.){3}\d{1,3}$/.test(v))return v.split('.').every(n=>n<256)?'ip':'';
+  if(/^([a-f0-9]{32}|[a-f0-9]{40}|[a-f0-9]{64})$/i.test(v))return'hash';
+  if(/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(v))return'domain';
+  return'';
+}
+function el(tag,props){return Object.assign(document.createElement(tag),props)}
+function draw(){
+  const v=q.value.trim(),k=kind(v),f=k?'':v.toLowerCase();
+  list.textContent='';let n=0;
+  for(const [cat,tools] of Object.entries(D)){
+    const show=tools.filter(t=>k?(t[3]||'').split(' ').includes(k):(t[0]+' '+t[2]+' '+cat).toLowerCase().includes(f));
+    if(!show.length)continue;
+    const ul=el('ul',{});
+    for(const [name,url,desc,,s] of show){
+      n++;
+      const li=el('li',{}),d=el('div',{});
+      d.append(el('a',{href:url,target:'_blank',rel:'noopener noreferrer',textContent:name}),el('small',{textContent:desc}));
+      li.append(d);
+      if(k){
+        const raw=name==='urlscan.io'||name==='Wayback Machine';
+        li.append(el('a',{className:'go',href:s+(raw?encodeURI(v):encodeURIComponent(v)),target:'_blank',rel:'noopener noreferrer',textContent:'Search'}));
+      }
+      ul.append(li);
+    }
+    list.append(el('h2',{textContent:cat}),ul);
+  }
+  status.textContent=k?n+' tools can search this '+({img:'image link',ip:'IP address',hash:'file hash',domain:'domain'})[k]+'.':n?'':'No tools match. Clear the box to see them all.';
+}
+const view=document.getElementById('view'),frame=document.getElementById('frame'),out=document.getElementById('out');
+list.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();frame.src=out.href=a.href;view.hidden=false});
+document.getElementById('back').onclick=()=>{view.hidden=true;frame.src='about:blank'};
+q.addEventListener('input',draw);draw();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function tab(p){$('tools').hidden=p;$('photo').hidden=!p;$('t1').setAttribute('aria-pressed',!p);$('t2').setAttribute('aria-pressed',p)}
+$('t1').onclick=()=>tab(false);$('t2').onclick=()=>tab(true);
+let run=0;
+async function read(f){
+  if(!f)return;
+  const me=++run;
+  $('meta').hidden=$('geo').hidden=true;$('meta').textContent='';$('map').src='about:blank';
+  $('prev').hidden=false;$('prev').onerror=()=>$('prev').hidden=true;
+  URL.revokeObjectURL($('prev').src);$('prev').src=URL.createObjectURL(f);
+  $('msg').textContent='Reading…';
+  let d,g;
+  try{d=await exifr.parse(f,{tiff:true,exif:true,gps:true,xmp:true,iptc:true});g=await exifr.gps(f).catch(()=>null)}
+  catch(e){if(me===run)$('msg').textContent='Could not read this file. Try an original JPEG or HEIC, and check you are online.';return}
+  if(me!==run)return;
+  const rows=[['File',f.name],['Size',(f.size/1048576).toFixed(2)+' MB']];
+  const add=(k,v)=>{if(v!==undefined&&v!==null&&v!=='')rows.push([k,v instanceof Date?v.toLocaleString():String(v)])};
+  if(d){
+    add('Camera or phone make',d.Make);add('Model',d.Model);add('Lens',d.LensModel);
+    add('Taken',d.DateTimeOriginal);add('Software',d.Software);
+    add('Exposure',d.ExposureTime&&(d.ExposureTime<1?'1/'+Math.round(1/d.ExposureTime):d.ExposureTime)+' s');
+    add('Aperture',d.FNumber&&'f/'+d.FNumber);add('ISO',d.ISO);
+    add('Focal length',d.FocalLength&&d.FocalLength+' mm');
+    add('Dimensions',d.ExifImageWidth&&d.ExifImageWidth+' × '+d.ExifImageHeight);
+  }
+  if(g&&Number.isFinite(g.latitude)&&Number.isFinite(g.longitude)){
+    const a=g.latitude,o=g.longitude;
+    add('Location',a.toFixed(6)+', '+o.toFixed(6));
+    $('map').src='https://www.openstreetmap.org/export/embed.html?bbox='+[o-.01,a-.007,o+.01,a+.007]+'&marker='+a+','+o;
+    $('maplink').href='https://www.openstreetmap.org/?mlat='+a+'&mlon='+o+'#map=16/'+a+'/'+o;
+    $('geo').hidden=false;
+  }
+  for(const [k,v] of rows)for(const [t,x] of [['dt',k],['dd',v]]){const e=document.createElement(t);e.textContent=x;$('meta').append(e)}
+  $('meta').hidden=false;
+  $('msg').textContent=!d?'No hidden camera data found. It may have been removed by an app or website.':g?'Location data found.':'No location saved in this file.';
+}
+$('file').onchange=e=>read(e.target.files[0]);
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();tab(true);read(e.dataTransfer.files[0])});
+</script>
+</body>
+</html>
